@@ -30,7 +30,7 @@ firmada `HttpOnly`, `SameSite=Strict` y `Secure` bajo HTTPS. Máximo 5 intentos 
 | Variable | Por defecto | Descripción |
 |---|---|---|
 | `GEMINI_API_KEY` | — | Obligatoria para la IA ([aistudio.google.com/apikey](https://aistudio.google.com/apikey)) |
-| `GEMINI_MODEL` | `gemini-flash-latest` | Modelo de Gemini (p. ej. `gemini-2.5-pro`) |
+| `GEMINI_MODELS` | `gemini-flash-latest,gemini-2.5-flash,gemini-flash-lite-latest,gemini-2.5-flash-lite` | Modelos en orden de preferencia. Selección automática: si uno está saturado (503) se reintenta y luego se pasa al siguiente; si no tiene cupo (429) o no existe (404), se pasa al siguiente directamente |
 | `MAX_UPLOAD_MB` | `100` | Tamaño máximo del archivo |
 | `AI_RATE_LIMIT_PER_MINUTE` | `10` | Consultas a la IA por minuto e IP |
 | `APP_USER` / `APP_PASSWORD` | vacío | Usuario y contraseña de la pantalla de login. Si ambas tienen valor, toda la app (y la API) exige iniciar sesión |

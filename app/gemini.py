@@ -2,16 +2,36 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
+import logging
 import os
 import re
+import time
 from pathlib import Path
 
 import httpx
 
+log = logging.getLogger("uvicorn.error")
+
 API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-flash-latest")
+# Modelos en orden de preferencia. Si uno está saturado (503), sin cupo (429) o ya no existe
+# (404), se prueba el siguiente. GEMINI_MODEL (antiguo, un solo modelo) se pone el primero.
+_MODELOS_DEFECTO = "gemini-flash-latest,gemini-2.5-flash,gemini-flash-lite-latest,gemini-2.5-flash-lite"
+GEMINI_MODELS = [
+    m.strip()
+    for m in dict.fromkeys(
+        ([os.getenv("GEMINI_MODEL")] if os.getenv("GEMINI_MODEL") else [])
+        + os.getenv("GEMINI_MODELS", _MODELOS_DEFECTO).split(",")
+    )
+    if m and m.strip()
+]
+GEMINI_MODEL = "automático (" + ", ".join(GEMINI_MODELS) + ")"
 GEMINI_TIMEOUT = float(os.getenv("GEMINI_TIMEOUT", "120"))
+TIEMPO_MAXIMO_TOTAL = float(os.getenv("GEMINI_TOTAL_TIMEOUT", "180"))
+REINTENTOS_POR_MODELO = 2
+ESTADOS_SIGUIENTE_MODELO = {404, 429, 500, 503, 504}
+ESTADOS_REINTENTO = {500, 503, 504}
 SKILL_PATH = Path(os.getenv("SKILL_PATH", Path(__file__).resolve().parent.parent / "SKILL.md"))
 
 
@@ -106,33 +126,69 @@ async def consultar(analisis_texto: str, notas: str | None = None, imagenes: lis
         },
     }
 
+    datos, modelo, intentos = await _llamar_con_respaldo(clave, cuerpo)
+    respuesta = _interpretar(datos)
+    respuesta["modelo"] = datos.get("modelVersion", modelo)
+    respuesta["intentos"] = intentos
+    return respuesta
+
+
+def _detalle(resp: httpx.Response) -> str:
     try:
-        async with httpx.AsyncClient(timeout=GEMINI_TIMEOUT) as cliente:
-            resp = await cliente.post(
-                API_URL.format(model=GEMINI_MODEL),
-                headers={"x-goog-api-key": clave, "Content-Type": "application/json"},
-                json=cuerpo,
-            )
-    except httpx.HTTPError as e:
-        raise ErrorGemini(f"No se pudo contactar con Gemini: {e.__class__.__name__}") from e
+        return resp.json().get("error", {}).get("message", "")[:300]
+    except ValueError:
+        return resp.text[:300]
 
-    if resp.status_code != 200:
-        try:
-            detalle = resp.json().get("error", {}).get("message", "")
-        except ValueError:
-            detalle = resp.text[:300]
-        status = 429 if resp.status_code == 429 else 502
-        raise ErrorGemini(f"Gemini respondió {resp.status_code}: {detalle}", status)
 
-    datos = resp.json()
+async def _llamar_con_respaldo(clave: str, cuerpo: dict) -> tuple[dict, str, list[str]]:
+    """Prueba los modelos en orden hasta que uno responda; devuelve (datos, modelo, intentos)."""
+    inicio = time.monotonic()
+    intentos: list[str] = []
+    ultimo_status, ultimo_detalle = 502, "sin respuesta"
+    async with httpx.AsyncClient(timeout=GEMINI_TIMEOUT) as cliente:
+        for modelo in GEMINI_MODELS:
+            for intento in range(REINTENTOS_POR_MODELO):
+                if time.monotonic() - inicio > TIEMPO_MAXIMO_TOTAL:
+                    break
+                try:
+                    resp = await cliente.post(
+                        API_URL.format(model=modelo),
+                        headers={"x-goog-api-key": clave, "Content-Type": "application/json"},
+                        json=cuerpo,
+                    )
+                except httpx.HTTPError as e:
+                    ultimo_status, ultimo_detalle = 504, f"sin conexión ({e.__class__.__name__})"
+                    intentos.append(f"{modelo}: {ultimo_detalle}")
+                    break  # pasar al siguiente modelo
+                if resp.status_code == 200:
+                    return resp.json(), modelo, intentos
+                ultimo_status, ultimo_detalle = resp.status_code, _detalle(resp)
+                intentos.append(f"{modelo}: {resp.status_code}")
+                log.warning("Gemini %s respondió %s: %s", modelo, resp.status_code, ultimo_detalle)
+                if resp.status_code not in ESTADOS_SIGUIENTE_MODELO:
+                    # 400/401/403: problema de la clave o de la petición, otro modelo no lo arregla
+                    raise ErrorGemini(f"Gemini respondió {resp.status_code}: {ultimo_detalle}", 502)
+                if resp.status_code in ESTADOS_REINTENTO and intento + 1 < REINTENTOS_POR_MODELO:
+                    await asyncio.sleep(2)  # saturación puntual: reintentar el mismo modelo
+                    continue
+                break  # sin cupo o inexistente: siguiente modelo
+
+    if ultimo_status == 429:
+        raise ErrorGemini("Se ha agotado el cupo gratuito de todos los modelos de Gemini. Inténtalo más tarde.", 429)
+    raise ErrorGemini(
+        f"Todos los modelos de Gemini están saturados o no disponibles ahora mismo "
+        f"({'; '.join(intentos) or ultimo_detalle}). Inténtalo de nuevo en unos minutos.",
+        503,
+    )
+
+
+def _interpretar(datos: dict) -> dict:
     candidatos = datos.get("candidates") or []
     if not candidatos:
         motivo = datos.get("promptFeedback", {}).get("blockReason", "sin candidatos")
         raise ErrorGemini(f"Gemini no devolvió respuesta ({motivo}).")
     texto = "".join(p.get("text", "") for p in candidatos[0].get("content", {}).get("parts", []) if not p.get("thought"))
     try:
-        respuesta = json.loads(texto)
+        return json.loads(texto)
     except ValueError:
-        respuesta = {"veredicto": texto, "proceso": [], "filamento": [], "advertencias": [], "vista_previa": [], "material": ""}
-    respuesta["modelo"] = datos.get("modelVersion", GEMINI_MODEL)
-    return respuesta
+        return {"veredicto": texto, "proceso": [], "filamento": [], "advertencias": [], "vista_previa": [], "material": ""}

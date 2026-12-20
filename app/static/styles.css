@@ -75,3 +75,4 @@ button.full { width: 100%; margin-top: 18px; padding: 10px; }
 .sesion { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #c9d1da; white-space: nowrap; }
 .sesion button { background: transparent; color: #fff; border-color: #4a525c; padding: 5px 12px; }
 .sesion button:hover { border-color: #fff; }
+.estado.info { color: var(--info); }

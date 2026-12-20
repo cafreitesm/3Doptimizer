@@ -204,7 +204,7 @@ function leerImagen(f) {
 async function consultarIA() {
   if (!analisis) return;
   $("btnIA").disabled = true;
-  estado("estadoIA", "Consultando a Gemini con la lógica del asesor P2S…", "cargando");
+  estado("estadoIA", "Consultando a Gemini (modelo automático: si uno está saturado se prueba el siguiente)…", "cargando");
   $("respuestaIA").replaceChildren();
   try {
     const imgs = await Promise.all([...$("imagenes").files].slice(0, 4).map(leerImagen));
@@ -216,7 +216,10 @@ async function consultarIA() {
     if (!resp.ok) throw new Error(await errorDe(resp));
     const r = await resp.json();
     pintarIA(r);
-    estado("estadoIA", "", "");
+    const cambios = (r.intentos || []).length;
+    estado("estadoIA", cambios
+      ? `Modelo elegido automáticamente: ${cambios} intento(s) fallido(s) por saturación o cupo antes de responder ${r.modelo}.`
+      : "", cambios ? "info" : "");
     $("modelo").textContent = r.modelo ? `(${r.modelo})` : "";
   } catch (e) {
     estado("estadoIA", e.message, "error");
