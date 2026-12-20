@@ -8,7 +8,9 @@
 body { margin: 0; font: 15px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
 .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
 .top { background: #15191e; color: #fff; padding: 26px 0 20px; margin-bottom: 24px; }
-.top h1 { margin: 0 0 6px; font-size: 26px; }
+.top h1 { margin: 0; font-size: 24px; padding-left: 14px; border-left: 1px solid #3a424c; line-height: 1.2; }
+.marca { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.logo-top { height: 42px; width: auto; filter: invert(1); display: block; }
 .sub { margin: 0; color: #c9d1da; }
 .privacy { margin: 10px 0 0; font-size: 13px; color: #8fe3ad; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; margin-bottom: 20px; }
@@ -69,9 +71,10 @@ footer { padding: 10px 20px 30px; }
 .login-card h1 { font-size: 21px; margin: 12px 0 4px; }
 .login-card input { width: 100%; font: inherit; padding: 9px 11px; border: 1px solid var(--line); border-radius: 6px; }
 .login-card input:focus { outline: 2px solid var(--accent); border-color: transparent; }
-.login-logo { width: 48px; height: 48px; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.login-logo { display: block; height: 52px; width: auto; margin: 0 auto 6px; }
+.login-card h1, .login-card > p.muted { text-align: center; }
 button.full { width: 100%; margin-top: 18px; padding: 10px; }
-.top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.top-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
 .sesion { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #c9d1da; white-space: nowrap; }
 .sesion button { background: transparent; color: #fff; border-color: #4a525c; padding: 5px 12px; }
 .sesion button:hover { border-color: #fff; }

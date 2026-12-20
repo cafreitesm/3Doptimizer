@@ -40,7 +40,7 @@ SECRET_KEY = (os.getenv("SECRET_KEY") or secrets.token_hex(32)).encode()
 SESION_HORAS = int(os.getenv("SESSION_HOURS", "12"))
 LIMITE_LOGIN_MIN = 5
 COOKIE = "p2s_session"
-RUTAS_PUBLICAS = {"/healthz", "/login", "/api/login", "/static/styles.css", "/static/login.js"}
+RUTAS_PUBLICAS = {"/healthz", "/login", "/api/login", "/static/styles.css", "/static/login.js", "/static/logo.png"}
 STATIC = Path(__file__).resolve().parent / "static"
 
 app = FastAPI(title="Bambu P2S Optimizer", docs_url=None, redoc_url=None, openapi_url=None)

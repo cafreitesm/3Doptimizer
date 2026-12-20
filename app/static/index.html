@@ -10,7 +10,10 @@
   <header class="top">
     <div class="wrap">
       <div class="top-row">
-        <h1>Optimizador Bambu Lab P2S</h1>
+        <div class="marca">
+          <img src="/static/logo.png" alt="Bambu Lab" class="logo-top" width="144" height="42">
+          <h1>Optimizador P2S</h1>
+        </div>
         <div id="sesion" class="sesion" hidden>
           <span id="usuarioActual"></span>
           <button id="btnSalir" type="button">Cerrar sesión</button>
@@ -45,7 +48,7 @@
       <textarea id="notas" rows="2" maxlength="2000" placeholder="Ej.: figura decorativa de 12 cm, el último intento salió con bandas opacas en la pared…"></textarea>
 
       <div class="actions">
-        <label class="check"><input id="autoIA" type="checkbox" checked> Consultar a la IA automáticamente</label>
+        <label class="check"><input id="autoIA" type="checkbox"> Consultar a la IA automáticamente</label>
         <button id="btnAnalizar" class="primary" disabled>Analizar</button>
       </div>
       <p id="estado" class="estado" role="status"></p>
