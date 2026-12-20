@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acceso · Optimizador Bambu Lab P2S</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="login-body">
+  <main class="login-card">
+    <div class="login-logo">P2S</div>
+    <h1>Optimizador Bambu Lab P2S</h1>
+    <p class="muted">Inicia sesión para analizar tus archivos.</p>
+    <form id="form" autocomplete="on">
+      <label for="usuario">Usuario</label>
+      <input id="usuario" name="username" autocomplete="username" required autofocus>
+      <label for="clave">Contraseña</label>
+      <input id="clave" name="password" type="password" autocomplete="current-password" required>
+      <button id="btn" class="primary full" type="submit">Entrar</button>
+      <p id="error" class="estado error" role="alert"></p>
+    </form>
+  </main>
+  <script src="/static/login.js"></script>
+</body>
+</html>

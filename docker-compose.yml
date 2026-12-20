@@ -1,0 +1,19 @@
+services:
+  p2s-optimizer:
+    build: .
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-flash-latest}
+      - MAX_UPLOAD_MB=${MAX_UPLOAD_MB:-100}
+      - AI_RATE_LIMIT_PER_MINUTE=${AI_RATE_LIMIT_PER_MINUTE:-10}
+      - APP_USER=${APP_USER}
+      - APP_PASSWORD=${APP_PASSWORD}
+      - SECRET_KEY=${SECRET_KEY}
+      - SESSION_HOURS=${SESSION_HOURS:-12}
+    expose:
+      - "8000"
+    # Sistema de archivos de solo lectura: la app no puede persistir nada en disco.
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    restart: unless-stopped

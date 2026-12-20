@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Optimizador Bambu Lab P2S</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <div class="top-row">
+        <h1>Optimizador Bambu Lab P2S</h1>
+        <div id="sesion" class="sesion" hidden>
+          <span id="usuarioActual"></span>
+          <button id="btnSalir" type="button">Cerrar sesión</button>
+        </div>
+      </div>
+      <p class="sub">Analiza tu <strong>.3mf</strong> o <strong>.stl</strong>, compara con el perfil óptimo y obtén los ajustes para <strong>Bambu Studio</strong> con ayuda de IA.</p>
+      <p class="privacy">🔒 Los archivos se procesan en memoria y se descartan al terminar el análisis. No se guardan en el servidor.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <h2>1. Archivo y perfil</h2>
+      <label id="dropzone" class="dropzone" tabindex="0">
+        <input id="file" type="file" accept=".3mf,.stl" hidden>
+        <span id="dropText">Arrastra aquí tu <b>.3mf</b> o <b>.stl</b>, o haz clic para seleccionarlo</span>
+        <small id="dropLimit"></small>
+      </label>
+
+      <div class="grid2">
+        <div>
+          <label for="perfil">Perfil objetivo (material)</label>
+          <select id="perfil"></select>
+        </div>
+        <div>
+          <label for="imagenes">Capturas de Vista previa (opcional, máx. 4)</label>
+          <input id="imagenes" type="file" accept="image/png,image/jpeg,image/webp" multiple>
+        </div>
+      </div>
+
+      <label for="notas">Notas para la IA (opcional)</label>
+      <textarea id="notas" rows="2" maxlength="2000" placeholder="Ej.: figura decorativa de 12 cm, el último intento salió con bandas opacas en la pared…"></textarea>
+
+      <div class="actions">
+        <label class="check"><input id="autoIA" type="checkbox" checked> Consultar a la IA automáticamente</label>
+        <button id="btnAnalizar" class="primary" disabled>Analizar</button>
+      </div>
+      <p id="estado" class="estado" role="status"></p>
+    </section>
+
+    <section id="resultado" class="card" hidden>
+      <div class="row-between">
+        <h2>2. Análisis del archivo</h2>
+        <div class="btns">
+          <button id="btnCopiar">Copiar informe</button>
+          <button id="btnDescargar" class="green" hidden>Descargar .3mf optimizado</button>
+        </div>
+      </div>
+      <div id="resumen" class="resumen"></div>
+      <ul id="avisos" class="avisos"></ul>
+
+      <h3>Parámetros a configurar en Bambu Studio</h3>
+      <div id="parametros"></div>
+
+      <div id="bloqueGeo" hidden>
+        <h3>Sugerencias según la geometría</h3>
+        <div id="sugerencias"></div>
+        <h3>Geometría detectada</h3>
+        <div id="geometria" class="geo"></div>
+      </div>
+
+      <div id="bloqueContexto" hidden>
+        <h3>Otros valores actuales del proyecto</h3>
+        <div id="contexto"></div>
+      </div>
+    </section>
+
+    <section id="ia" class="card" hidden>
+      <div class="row-between">
+        <h2>3. Recomendación de la IA <small id="modelo" class="muted"></small></h2>
+        <button id="btnIA" class="primary">Consultar a Gemini</button>
+      </div>
+      <p id="estadoIA" class="estado" role="status"></p>
+      <div id="respuestaIA"></div>
+    </section>
+  </main>
+
+  <footer class="wrap muted">Bambu Lab P2S · boquilla 0.4 mm · Bambu Studio en español</footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>

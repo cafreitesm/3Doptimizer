@@ -1,0 +1,9 @@
+.git
+.venv
+__pycache__
+*.pyc
+.env
+*.stl
+*.3mf
+BambuP2S_Optimizer.py
+tests
